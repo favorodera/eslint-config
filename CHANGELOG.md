@@ -1,5 +1,55 @@
 # Changelog
 
+## v4.0.0 [2026-12-03]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v3.6.1...v4.0.0)
+
+### Features
+
+- **config:** Replace spacing rules with stylistic/list-style ([#58](https://github.com/favorodera/eslint-config/pull/58))
+
+### Bug Fixes
+
+- **javascript:** Use default arrow-body-style ([7acf653](https://github.com/favorodera/eslint-config/commit/7acf653))
+
+  Remove the `'always'` option from `arrow-body-style` so it uses
+  ESLint's default (`as-needed`) behavior instead of requiring braces on
+  every arrow function.
+
+
+### Refactors
+
+- **stylistic:** Adopt stylistic/list-style rule ([8c3d693](https://github.com/favorodera/eslint-config/commit/8c3d693))
+
+  Consolidate multiple formatting rules into stylistic/list-style
+  to simplify the config and streamline spacing for lists and
+  brackets.
+
+  - Replace individual spacing rules with list-style
+  - Clean up arrow function syntax in codebase
+
+
+### Chores
+
+- **deps:** Update non-major dependencies ([ce71514](https://github.com/favorodera/eslint-config/commit/ce71514))
+- **deps:** Update non-major dependencies ([#54](https://github.com/favorodera/eslint-config/pull/54))
+- **deps:** Update dependency eslint-plugin-unicorn to v80 ([430ad3a](https://github.com/favorodera/eslint-config/commit/430ad3a))
+- **deps:** Update dependency eslint-plugin-unicorn to v80 ([#57](https://github.com/favorodera/eslint-config/pull/57))
+- **deps:** Update dependency @stylistic/eslint-plugin to v6 ([3e00860](https://github.com/favorodera/eslint-config/commit/3e00860))
+- **deps:** Update dependency @stylistic/eslint-plugin to v6 ([#56](https://github.com/favorodera/eslint-config/pull/56))
+- **deps:** Update dependency @eslint/markdown to v9 ([fc9b835](https://github.com/favorodera/eslint-config/commit/fc9b835))
+- **deps:** Update dependency @eslint/markdown to v9 ([#55](https://github.com/favorodera/eslint-config/pull/55))
+
+### 🎨 Styles
+
+- **vscode:** Remove trailing comma from extension recommendations ([5bb8e27](https://github.com/favorodera/eslint-config/commit/5bb8e27))
+
+### ❤️ Contributors
+
+- Favour  Emeka <favorodera@gmail.com>
+- Favour Emeka <favorodera@gmail.com>
+
+
 ## v3.6.1 [2026-11-23]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v3.6.0...v3.6.1)
