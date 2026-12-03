@@ -51,7 +51,7 @@ export async function javascript(options: SharedOptions): PromisedTypedConfigFla
             checkForEach: true,
           },
         ],
-        'arrow-body-style': ['error', 'always'],
+        'arrow-body-style': 'error',
         'block-scoped-var': 'error',
         'default-case-last': 'error',
         'dot-notation': 'error',
