@@ -30,7 +30,7 @@ export async function css(options: CSSOptions): PromisedTypedConfigFlatItemArray
 
   const cssPlugin = await importModule(import('@eslint/css'))
 
-  const files = [cssGlob]
+  const files = [ cssGlob ]
 
   const config: TypedFlatConfigItem[] = [
     {

@@ -28,10 +28,10 @@ export async function imports(options: SharedOptions): PromisedTypedConfigFlatIt
       rules: {
         ...importsPlugin.configs.recommended.rules,
 
-        'imports/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+        'imports/consistent-type-specifier-style': [ 'error', 'prefer-top-level' ],
         'imports/first': 'error',
-        'imports/newline-after-import': ['error', { count: 1 }],
-        'imports/no-duplicates': ['error', { 'prefer-inline': true }],
+        'imports/newline-after-import': [ 'error', { count: 1 } ],
+        'imports/no-duplicates': [ 'error', { 'prefer-inline': true } ],
         'imports/no-mutable-exports': 'error',
         'imports/no-named-default': 'error',
 

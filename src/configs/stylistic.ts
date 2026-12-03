@@ -60,32 +60,50 @@ export async function stylistic(options: StylisticOptions): PromisedTypedConfigF
       rules: {
         ...stylisticPlugin.configs.customize(resolvedOptions.settings).rules,
 
-        'stylistic/array-bracket-newline': 'error',
-        'stylistic/array-element-newline': [
-          'error',
-          'consistent',
-        ],
         'stylistic/curly-newline': [
           'error',
           'always',
         ],
-        'stylistic/function-call-argument-newline': [
-          'error',
-          'consistent',
-        ],
         'stylistic/function-call-spacing': 'error',
-        'stylistic/function-paren-newline': 'error',
         'stylistic/implicit-arrow-linebreak': 'error',
         'stylistic/key-spacing': 'error',
         'stylistic/keyword-spacing': 'error',
         'stylistic/linebreak-style': 'error',
+        'stylistic/list-style': [
+          'error',
+          {
+            empty: 'ignore',
+            multiLine: {
+              minItems: 0,
+            },
+            overrides: {
+              '()': {
+                singleLine: {
+                  spacing: 'never',
+                },
+              },
+              '<>': {
+                singleLine: {
+                  spacing: 'never',
+                },
+              },
+              '{}': {
+                singleLine: {
+                  spacing: 'always',
+                },
+              },
+            },
+            singleLine: {
+              maxItems: Infinity,
+              spacing: 'always',
+            },
+          },
+        ],
         'stylistic/multiline-comment-style': 'error',
         'stylistic/newline-per-chained-call': 'error',
         'stylistic/no-confusing-arrow': 'error',
         'stylistic/no-extra-semi': 'error',
         'stylistic/nonblock-statement-body-position': 'error',
-        'stylistic/object-curly-newline': 'error',
-        'stylistic/object-curly-spacing': ['error', 'always'],
         'stylistic/semi-style': 'error',
         'stylistic/switch-colon-spacing': 'error',
         'stylistic/wrap-regex': 'error',

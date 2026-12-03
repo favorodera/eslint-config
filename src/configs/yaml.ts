@@ -30,7 +30,7 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
   const resolvedOptions = defu(options, yamlDefaults)
   const enablePnpmWorkspace = resolveOptions(resolvedOptions.pnpmWorkspace, {})
 
-  const [yamlPlugin, yamlParser] = await Promise.all([
+  const [ yamlPlugin, yamlParser ] = await Promise.all([
     importModule(import('eslint-plugin-yml')),
     importModule(import('yaml-eslint-parser')),
   ])
@@ -42,7 +42,7 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
     },
 
     {
-      files: [yamlGlob],
+      files: [ yamlGlob ],
       language: 'yaml/yaml',
       languageOptions: {
         parser: yamlParser,
@@ -64,7 +64,7 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
 
   if (enablePnpmWorkspace) {
     config.push({
-      files: [pnpmWorkspaceGlob],
+      files: [ pnpmWorkspaceGlob ],
       language: 'yaml/yaml',
       languageOptions: {
         parser: yamlParser,

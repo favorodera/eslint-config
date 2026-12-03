@@ -15,9 +15,7 @@ export function extractRules(...configArrays: { rules?: Record<string, unknown> 
     // Flatten the array of config arrays, then map over each config to extract its 'rules' object (or an empty object if undefined).
     ...configArrays
       .flat()
-      .map((config) => {
-        return config?.rules ?? {}
-      }),
+      .map((config) => config?.rules ?? {}),
   )
 }
 

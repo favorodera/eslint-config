@@ -167,7 +167,7 @@ export interface ConfigOptions {
  */
 export function defineConfig(options: ConfigOptions = {}) {
   /** The ignore item is first so it applies globally before the other config groups. */
-  const configs: Awaitable<TypedFlatConfigItem[]>[] = [ignores(options.ignores)]
+  const configs: Awaitable<TypedFlatConfigItem[]>[] = [ ignores(options.ignores) ]
 
   /** Maps each public configuration option to its config builder. */
   const configFunctions = {
@@ -193,7 +193,7 @@ export function defineConfig(options: ConfigOptions = {}) {
     codeInMarkdown,
   } satisfies Record<Exclude<keyof ConfigOptions, 'ignores'>, (options: never) => Awaitable<TypedFlatConfigItem[]>>
 
-  for (const [key, configFunction] of Object.entries(configFunctions)) {
+  for (const [ key, configFunction ] of Object.entries(configFunctions)) {
     const configOption = (options as Record<string, boolean | object | undefined>)[key]
 
     // Resolve each group independently; omitted groups are enabled by default.

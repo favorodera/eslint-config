@@ -7,7 +7,7 @@ import { codeInMdGlob } from '../globs'
  * @returns Flat config items for this configuration group.
  */
 export async function codeInMarkdown(options: SharedOptions): PromisedTypedConfigFlatItemArray {
-  const files = [codeInMdGlob]
+  const files = [ codeInMdGlob ]
 
   return [
     {

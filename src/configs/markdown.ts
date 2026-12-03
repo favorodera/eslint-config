@@ -40,8 +40,8 @@ export async function markdown(options: MarkdownOptions): PromisedTypedConfigFla
 
   const markdownPlugin = await importModule(import('@eslint/markdown'))
 
-  const files = [mdGlob]
-  const ignores = [mdInMdGlob]
+  const files = [ mdGlob ]
+  const ignores = [ mdInMdGlob ]
 
   return [
     {

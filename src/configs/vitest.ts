@@ -10,7 +10,7 @@ import { importModule } from '../utils'
 export async function vitest(options: SharedOptions): PromisedTypedConfigFlatItemArray {
   const vitestPlugin = await importModule(import('@vitest/eslint-plugin'))
 
-  const files = [testGlob]
+  const files = [ testGlob ]
 
   return [
     {

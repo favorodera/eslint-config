@@ -44,9 +44,7 @@ All configuration groups are enabled by default. Disable groups you do not need 
 import { defineConfig } from '@favorodera/eslint-config'
 
 export default defineConfig({
-  ignores: (defaults) => {
-    return [...defaults, '**/generated/**']
-  },
+  ignores: (defaults) => [ ...defaults, '**/generated/**' ],
   stylistic: {
     settings: {
       indent: 2,

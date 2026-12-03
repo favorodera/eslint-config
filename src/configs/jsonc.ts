@@ -135,7 +135,7 @@ export async function jsonc(options: JSONCOptions): PromisedTypedConfigFlatItemA
 
   if (enablePackageJson) {
     config.push({
-      files: [packageJsonGlob],
+      files: [ packageJsonGlob ],
       name: 'favorodera/jsonc/package-json/rules',
       rules: {
         'jsonc/sort-array-values': [

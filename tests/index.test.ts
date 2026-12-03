@@ -29,13 +29,13 @@ describe('resolveOptions', () => {
 describe('extractRules', () => {
   it('merges rules from multiple config arrays with later rules taking precedence', () => {
     expect(extractRules(
-      [{ rules: { quotes: 'warn', semi: 'error' } }],
-      [{ rules: { quotes: 'error' } }],
+      [ { rules: { quotes: 'warn', semi: 'error' } } ],
+      [ { rules: { quotes: 'error' } } ],
     )).toStrictEqual({ quotes: 'error', semi: 'error' })
   })
 
   it('ignores config items without a rules object', () => {
-    expect(extractRules([{ rules: { semi: 'error' } }, {}])).toStrictEqual({ semi: 'error' })
+    expect(extractRules([ { rules: { semi: 'error' } }, {} ])).toStrictEqual({ semi: 'error' })
   })
 })
 
@@ -79,9 +79,7 @@ describe('defineConfig', () => {
     const resolved = await defineConfig()
 
     const names = resolved
-      .map((config) => {
-        return config.name
-      })
+      .map((config) => config.name)
       .filter(Boolean)
 
     const groups = [
@@ -106,11 +104,7 @@ describe('defineConfig', () => {
       'yaml',
     ]
 
-    const hasAllGroups = groups.every((group) => {
-      return names.some((name) => {
-        return name?.startsWith(`favorodera/${group}`)
-      })
-    })
+    const hasAllGroups = groups.every((group) => names.some((name) => name?.startsWith(`favorodera/${group}`)))
 
     expect(hasAllGroups).toBe(true)
   })
@@ -124,18 +118,12 @@ describe('defineConfig', () => {
     })
 
     const names = resolved
-      .map((config) => {
-        return config.name
-      })
+      .map((config) => config.name)
       .filter(Boolean)
 
-    const disabledGroups = ['pnpm', 'unicorn', 'vitest', 'yaml']
+    const disabledGroups = [ 'pnpm', 'unicorn', 'vitest', 'yaml' ]
 
-    const hasMatchingGroup = names.some((name) => {
-      return disabledGroups.some((group) => {
-        return name?.startsWith(`favorodera/${group}/`)
-      })
-    })
+    const hasMatchingGroup = names.some((name) => disabledGroups.some((group) => name?.startsWith(`favorodera/${group}/`)))
 
     expect(hasMatchingGroup).toBe(false)
   })
@@ -149,9 +137,7 @@ describe('defineConfig', () => {
     })
 
     const names = resolved
-      .map((config) => {
-        return config.name
-      })
+      .map((config) => config.name)
       .filter(Boolean)
 
     const disabledSubGroups = new Set([
@@ -159,9 +145,7 @@ describe('defineConfig', () => {
       'favorodera/pnpm/pnpm-workspace/rules',
     ])
 
-    const hasSubGroup = names.some((name) => {
-      return name !== undefined && disabledSubGroups.has(name)
-    })
+    const hasSubGroup = names.some((name) => name !== undefined && disabledSubGroups.has(name))
 
     expect(hasSubGroup).toBe(false)
   })
@@ -174,9 +158,7 @@ describe('defineConfig', () => {
       },
     })
 
-    const names = resolved.map((config) => {
-      return config.name
-    }).filter(Boolean)
+    const names = resolved.map((config) => config.name).filter(Boolean)
 
     const hasMainSetup = names.includes('favorodera/pnpm/setup')
 
@@ -202,15 +184,9 @@ describe('defineConfig', () => {
       },
     })
 
-    const mainRules = resolved.find((config) => {
-      return config.name === 'favorodera/jsonc/rules'
-    })?.rules
-    const pkgJsonRules = resolved.find((config) => {
-      return config.name === 'favorodera/jsonc/package-json/rules'
-    })?.rules
-    const tsconfigRules = resolved.find((config) => {
-      return config.name === 'favorodera/jsonc/tsconfig/rules'
-    })?.rules
+    const mainRules = resolved.find((config) => config.name === 'favorodera/jsonc/rules')?.rules
+    const pkgJsonRules = resolved.find((config) => config.name === 'favorodera/jsonc/package-json/rules')?.rules
+    const tsconfigRules = resolved.find((config) => config.name === 'favorodera/jsonc/tsconfig/rules')?.rules
 
     expect(mainRules?.['jsonc/main-rule']).toBe('error')
     expect(pkgJsonRules?.['jsonc/package-json-rule']).toBe('warn')
@@ -226,9 +202,7 @@ describe('defineConfig', () => {
       },
     })
 
-    const names = resolved.map((config) => {
-      return config.name
-    }).filter(Boolean)
+    const names = resolved.map((config) => config.name).filter(Boolean)
 
     expect(names).toContain('favorodera/jsonc/package-json/rules')
     expect(names).toContain('favorodera/jsonc/tsconfig/rules')
@@ -236,11 +210,9 @@ describe('defineConfig', () => {
 
   it('custom ignore patterns are merged', async () => {
     const resolved = await defineConfig({
-      ignores: ['**/my-custom-dir/**'],
+      ignores: [ '**/my-custom-dir/**' ],
     })
-    const ignoresConfig = resolved.find((config) => {
-      return config.name === 'favorodera/ignores'
-    })
+    const ignoresConfig = resolved.find((config) => config.name === 'favorodera/ignores')
 
     expect(ignoresConfig?.ignores).toContain('**/my-custom-dir/**')
     expect(ignoresConfig?.ignores).toContain('**/node_modules/**')
@@ -248,16 +220,12 @@ describe('defineConfig', () => {
 
   it('ignores accepts a function to transform default patterns', async () => {
     const resolved = await defineConfig({
-      ignores: (defaults) => {
-        return [
-          ...defaults,
-          '**/generated/**',
-        ]
-      },
+      ignores: (defaults) => [
+        ...defaults,
+        '**/generated/**',
+      ],
     })
-    const ignoresConfig = resolved.find((config) => {
-      return config.name === 'favorodera/ignores'
-    })
+    const ignoresConfig = resolved.find((config) => config.name === 'favorodera/ignores')
 
     expect(ignoresConfig?.ignores).toContain('**/generated/**')
     expect(ignoresConfig?.ignores).toContain('**/node_modules/**')
