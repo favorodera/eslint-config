@@ -52,7 +52,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
   const resolvedOptions = defu(options, vueDefaults)
   const enableA11y = resolveOptions(resolvedOptions.a11y, {})
 
-  const [vuePlugin, typescriptPlugin, vueParser] = await Promise.all([
+  const [ vuePlugin, typescriptPlugin, vueParser ] = await Promise.all([
     importModule(import('eslint-plugin-vue')),
     importModule(import('typescript-eslint')),
     importModule(import('vue-eslint-parser')),
@@ -65,7 +65,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
         vuePlugin.processors['.vue'],
       ])
 
-  const files = [vueGlob]
+  const files = [ vueGlob ]
 
   const config: TypedFlatConfigItem[] = [
     {
@@ -96,7 +96,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
       languageOptions: {
         parser: vueParser,
         parserOptions: {
-          extraFileExtensions: ['.vue'],
+          extraFileExtensions: [ '.vue' ],
           parser: typescriptPlugin.parser,
           sourceType: 'module',
         },
@@ -132,8 +132,8 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
           'error',
           { multiline: 'always', singleline: 'always' },
         ],
-        'vue/brace-style': ['error', '1tbs'],
-        'vue/comma-dangle': ['error', 'always-multiline'],
+        'vue/brace-style': [ 'error', '1tbs' ],
+        'vue/comma-dangle': [ 'error', 'always-multiline' ],
         'vue/comma-spacing': 'error',
         'vue/comma-style': 'error',
         'vue/comment-directive': [
@@ -220,7 +220,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
         'vue/no-useless-v-bind': 'error',
         'vue/no-v-text': 'error',
         'vue/object-curly-newline': 'error',
-        'vue/object-curly-spacing': ['error', 'always'],
+        'vue/object-curly-spacing': [ 'error', 'always' ],
         'vue/object-shorthand': [
           'error',
           'always',
@@ -248,7 +248,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
         'vue/prefer-true-attribute-shorthand': 'error',
         'vue/prefer-use-template-ref': 'error',
         'vue/prefer-v-model': 'error',
-        'vue/quote-props': ['error', 'consistent-as-needed'],
+        'vue/quote-props': [ 'error', 'consistent-as-needed' ],
         'vue/require-explicit-slots': 'off',
         'vue/require-macro-variable-name': 'error',
         'vue/require-typed-ref': 'error',
@@ -285,16 +285,16 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
           'vue-a11y/form-control-has-label': [
             'error',
             {
-              controlComponents: [],
-              labelComponents: [],
+              controlComponents: [ ],
+              labelComponents: [ ],
             },
           ],
           'vue-a11y/label-has-for': [
             'error',
             {
               allowChildren: true,
-              components: [],
-              controlComponents: [],
+              components: [ ],
+              controlComponents: [ ],
               required: {
                 some: [
                   'nesting',

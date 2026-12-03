@@ -10,7 +10,7 @@ import { importModule } from '../utils'
 export async function typescript(options: SharedOptions): PromisedTypedConfigFlatItemArray {
   const typescriptPlugin = await importModule(import('typescript-eslint'))
 
-  const files = [tsGlob, vueGlob]
+  const files = [ tsGlob, vueGlob ]
 
   return [
     {

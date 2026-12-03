@@ -1,7 +1,7 @@
 import { defineConfig } from './src'
 
 export default defineConfig({
-  ignores: ['src/typegen.d.ts'],
+  ignores: [ 'src/typegen.d.ts' ],
   typescript: {
     overrides: {
       'typescript/no-explicit-any': 'off',
@@ -10,6 +10,6 @@ export default defineConfig({
   },
 })
   .append({
-    files: ['package.json'],
+    files: [ 'package.json' ],
     rules: { 'jsonc/array-bracket-newline': 'off' },
   })

@@ -45,7 +45,7 @@ export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArr
 
   if (enablePackageJson) {
     config.push({
-      files: [packageJsonGlob],
+      files: [ packageJsonGlob ],
       language: 'jsonc/x',
       name: 'favorodera/pnpm/package-json/rules',
       rules: {
@@ -57,7 +57,7 @@ export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArr
               'dependencies',
               'devDependencies',
             ],
-            ignores: ['@types/vscode'],
+            ignores: [ '@types/vscode' ],
           },
         ],
         'pnpm/json-prefer-workspace-settings': [
@@ -78,7 +78,7 @@ export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArr
     const yamlParser = await importModule(import('yaml-eslint-parser'))
 
     config.push({
-      files: [pnpmWorkspaceGlob],
+      files: [ pnpmWorkspaceGlob ],
       languageOptions: {
         parser: yamlParser,
       },

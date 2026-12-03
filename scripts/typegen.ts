@@ -18,9 +18,7 @@ const configs = await defineConfig()
 
 /** Names of config items used to generate the `ConfigNames` union. */
 const configNames = configs
-  .map((config) => {
-    return config.name
-  })
+  .map((config) => config.name)
   .filter(Boolean)
 
 /** Generated declaration text for available rules. */
@@ -30,9 +28,7 @@ let declarations = await flatConfigsToRulesDTS(configs, {
 
 declarations += `
 /** Names of all configuration items returned by the default configuration. */
-export type ConfigNames = ${configNames.map((entry) => {
-    return `'${entry}'`
-  }).join(' | ')
+export type ConfigNames = ${configNames.map((entry) => `'${entry}'`).join(' | ')
 }
 `
 
