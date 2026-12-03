@@ -2,6 +2,6 @@
   "recommendations": [
     "streetsidesoftware.code-spell-checker",
     "dbaeumer.vscode-eslint",
-    "streetsidesoftware.code-spell-checker-british-english",
+    "streetsidesoftware.code-spell-checker-british-english"
   ]
 }
