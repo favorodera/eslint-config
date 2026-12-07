@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.0.1 [2026-12-07]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v4.0.0...v4.0.1)
+
+### Chores
+
+- **deps:** Update non-major dependencies ([0312192](https://github.com/favorodera/eslint-config/commit/0312192))
+- **deps:** Update non-major dependencies ([#59](https://github.com/favorodera/eslint-config/pull/59))
+
+
 ## v4.0.0 [2026-12-03]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v3.6.1...v4.0.0)
