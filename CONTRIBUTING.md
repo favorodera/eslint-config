@@ -33,9 +33,12 @@ Or run all of them at once with `pnpm ready`.
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org) with the config as the scope, for example `feat(vue): add template rule` or `fix(unicorn): resolve alias conflict`.
+Use [Conventional Commits](https://www.conventionalcommits.org) with the appropriate scopes for example:
 
-Commits of type `feat`, `fix`, `perf`, `refactor`, `docs`, and `chore` appear in the changelog. `ci`, `styles`, `build`, and `test` do not.
+```text
+feat(vue): add template rule
+fix(unicorn): resolve alias conflict
+```
 
 ## Pull requests
 
