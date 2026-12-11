@@ -1,5 +1,50 @@
 # Changelog
 
+## v5.0.0 [2026-12-11]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v4.0.1...v5.0.0)
+
+### Bug Fixes
+
+- **markdown:** Disable vue/no-unused-properties ([189c4b7](https://github.com/favorodera/eslint-config/commit/189c4b7))
+
+  Disable `vue/no-unused-properties` in markdown
+  code blocks to prevent false positives when
+  documenting properties in component snippets.
+
+  - Disable `vue/no-unused-properties`
+
+- **deps:** Widen eslint peer dependency to ^10.0.0 ([6189679](https://github.com/favorodera/eslint-config/commit/6189679))
+
+  Lower the minimum `eslint` peer dependency from `^10.16.0` to `^10.0.0`
+  so projects on earlier ESLint 10 releases can install without peer
+  dependency conflicts.
+
+
+### Documentation
+
+- Update PR template and commit guidelines ([ff25aa0](https://github.com/favorodera/eslint-config/commit/ff25aa0))
+
+  - Allow any appropriate scope in commit titles
+  - Add `@coderabbitai` prompts to PR template
+  - Remove changelog type list from guide
+
+
+### Chores
+
+- **config:** Fix style key and remove template ([d02241b](https://github.com/favorodera/eslint-config/commit/d02241b))
+
+  - Rename `styles` to `style` under `types`
+  - Remove `emptyChangelogContent` from `templates`
+
+- Update contribution and tooling settings ([#61](https://github.com/favorodera/eslint-config/pull/61))
+
+### ❤️ Contributors
+
+- Favour  Emeka <favorodera@gmail.com>
+- Favour Emeka <favorodera@gmail.com>
+
+
 ## v4.0.1 [2026-12-07]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v4.0.0...v4.0.1)
