@@ -54,6 +54,7 @@ export async function codeInMarkdown(options: SharedOptions): PromisedTypedConfi
         'unused-imports/no-unused-imports': 'off',
         'unused-imports/no-unused-vars': 'off',
         'vue/no-root-v-if': 'off',
+        'vue/no-unused-properties': 'off',
         'vue/no-unused-vars': 'off',
 
         ...options.overrides,
