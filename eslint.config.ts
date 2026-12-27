@@ -8,6 +8,7 @@ export default defineConfig({
       'typescript/no-magic-numbers': 'off',
     },
   },
+  vitest: true,
 })
   .append({
     files: [ 'package.json' ],

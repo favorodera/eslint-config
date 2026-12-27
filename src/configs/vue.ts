@@ -1,7 +1,7 @@
+import type { Options as VueBlocksOptions } from 'eslint-processor-vue-blocks'
 import { defu } from 'defu'
 import { mergeProcessors } from 'eslint-merge-processors'
-import vueBlocksProcessor, { type Options as VueBlocksOptions } from 'eslint-processor-vue-blocks'
-import type { BooleanSharedOptions, PromisedTypedConfigFlatItemArray, SharedOptions, TypedFlatConfigItem } from '../types'
+import type { SharedOptions, Toggle, TypedFlatConfigItem } from '../types'
 import { vueGlob } from '../globs'
 import { extractRules, importModule, resolveOptions } from '../utils'
 
@@ -11,7 +11,7 @@ export type VueOptions = SharedOptions & {
    * Enables Vue accessibility rules and their sub-options.
    * @default true
    */
-  a11y?: BooleanSharedOptions
+  a11y?: Toggle
 
   /** Settings for parsing Vue files and processing SFC blocks. */
   settings?: VueSettings
@@ -28,29 +28,25 @@ interface VueSettings {
   sfcBlocks?: false | VueBlocksOptions
 }
 
-/** Default Vue parser, processor, and accessibility settings. */
-const vueDefaults = {
-  a11y: true,
-  overrides: undefined,
-  settings: {
-    sfcBlocks: {
-      blocks: {
-        customBlocks: true,
-        styles: true,
-        template: false,
-      },
+/** Default SFC processing: lint styles and custom blocks, but not templates. */
+const defaultSettings = {
+  sfcBlocks: {
+    blocks: {
+      customBlocks: true,
+      styles: true,
+      template: false,
     },
   },
-} satisfies VueOptions
+} satisfies VueSettings
 
 /**
  * Creates flat config items for Vue single-file components.
  * @param options Vue settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, vueDefaults)
-  const enableA11y = resolveOptions(resolvedOptions.a11y, {})
+export async function vue(options: VueOptions): Promise<TypedFlatConfigItem[]> {
+  const a11yOptions = resolveOptions(options.a11y)
+  const { sfcBlocks } = defu(options.settings, defaultSettings)
 
   const [ vuePlugin, typescriptPlugin, vueParser ] = await Promise.all([
     importModule(import('eslint-plugin-vue')),
@@ -58,16 +54,15 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
     importModule(import('vue-eslint-parser')),
   ])
 
-  const processor = resolvedOptions.settings.sfcBlocks === false
+  // The blocks processor loads the whole Vue compiler, so import it only when it is used.
+  const processor = sfcBlocks === false
     ? vuePlugin.processors['.vue']
     : mergeProcessors([
-        vueBlocksProcessor(resolvedOptions.settings.sfcBlocks),
+        (await importModule(import('eslint-processor-vue-blocks')))(sfcBlocks),
         vuePlugin.processors['.vue'],
       ])
 
-  const files = [ vueGlob ]
-
-  const config: TypedFlatConfigItem[] = [
+  const items: TypedFlatConfigItem[] = [
     {
       languageOptions: {
         globals: {
@@ -92,7 +87,7 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
     },
 
     {
-      files,
+      files: [ vueGlob ],
       languageOptions: {
         parser: vueParser,
         parserOptions: {
@@ -249,7 +244,6 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
         'vue/prefer-use-template-ref': 'error',
         'vue/prefer-v-model': 'error',
         'vue/quote-props': [ 'error', 'consistent-as-needed' ],
-        'vue/require-explicit-slots': 'off',
         'vue/require-macro-variable-name': 'error',
         'vue/require-typed-ref': 'error',
         'vue/slot-name-casing': [
@@ -261,40 +255,31 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
           'in',
         ],
 
-        ...resolvedOptions.overrides,
+        ...options.overrides,
 
       },
     },
   ]
 
-  if (enableA11y) {
+  if (a11yOptions) {
     const a11yPlugin = await importModule(import('eslint-plugin-vuejs-accessibility'))
 
-    config.push(
+    items.push(
       {
         name: 'favorodera/vue/a11y/setup',
         plugins: { 'vue-a11y': a11yPlugin },
       },
 
       {
-        files,
+        files: [ vueGlob ],
         name: 'favorodera/vue/a11y/rules',
         rules: {
           ...extractRules(a11yPlugin.configs['flat/recommended'] as any),
 
-          'vue-a11y/form-control-has-label': [
-            'error',
-            {
-              controlComponents: [ ],
-              labelComponents: [ ],
-            },
-          ],
           'vue-a11y/label-has-for': [
             'error',
             {
               allowChildren: true,
-              components: [ ],
-              controlComponents: [ ],
               required: {
                 some: [
                   'nesting',
@@ -306,11 +291,11 @@ export async function vue(options: VueOptions): PromisedTypedConfigFlatItemArray
           'vue-a11y/no-aria-hidden-on-focusable': 'error',
           'vue-a11y/no-role-presentation-on-focusable': 'error',
 
-          ...enableA11y.overrides,
+          ...a11yOptions.overrides,
         },
       },
     )
   }
 
-  return config
+  return items
 }

@@ -1,5 +1,5 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
 /**
@@ -7,14 +7,8 @@ import { importModule } from '../utils'
  * @param options Rule overrides for Node.js linting.
  * @returns Flat config items for this configuration group.
  */
-export async function node(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function node(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const nodePlugin = await importModule(import('eslint-plugin-n'))
-
-  const files = [
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
 
   return [
     {
@@ -23,7 +17,7 @@ export async function node(options: SharedOptions): PromisedTypedConfigFlatItemA
     },
 
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/node/rules',
       rules: {
         ...nodePlugin.configs['flat/recommended-module'].rules,
@@ -39,7 +33,6 @@ export async function node(options: SharedOptions): PromisedTypedConfigFlatItemA
         'node/no-new-require': 'error',
         'node/no-path-concat': 'error',
         'node/no-process-exit': 'off',
-        'node/no-unpublished-import': 'error',
         'node/prefer-global/buffer': 'error',
         'node/prefer-global/console': 'error',
         'node/prefer-global/crypto': 'error',

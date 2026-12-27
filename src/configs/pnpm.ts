@@ -1,5 +1,4 @@
-import { defu } from 'defu'
-import type { BooleanSharedOptions, PromisedTypedConfigFlatItemArray, TypedFlatConfigItem } from '../types'
+import type { Toggle, TypedFlatConfigItem } from '../types'
 import { packageJsonGlob, pnpmWorkspaceGlob } from '../globs'
 import { importModule, resolveOptions } from '../utils'
 
@@ -9,45 +8,42 @@ export type PNPMOptions = {
    * Enables pnpm rules for package.json files.
    * @default true
    */
-  packageJson?: BooleanSharedOptions
+  packageJson?: Toggle
 
   /**
    * Enables pnpm rules for pnpm-workspace.yaml.
    * @default true
    */
-  pnpmWorkspace?: BooleanSharedOptions
+  pnpmWorkspace?: Toggle
 }
-
-/** Default options for pnpm linting. */
-const pnpmDefaults = {
-  packageJson: true,
-  pnpmWorkspace: true,
-} satisfies PNPMOptions
 
 /**
  * Creates flat config items for pnpm package and workspace rules.
  * @param options Options for package.json and pnpm-workspace.yaml rules.
  * @returns Flat config items for this configuration group.
  */
-export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, pnpmDefaults)
-  const enablePackageJson = resolveOptions(resolvedOptions.packageJson, {})
-  const enablePnpmWorkspace = resolveOptions(resolvedOptions.pnpmWorkspace, {})
+export async function pnpm(options: PNPMOptions): Promise<TypedFlatConfigItem[]> {
+  const packageJsonOptions = resolveOptions(options.packageJson)
+  const pnpmWorkspaceOptions = resolveOptions(options.pnpmWorkspace)
 
   const pnpmPlugin = await importModule(import('eslint-plugin-pnpm'))
 
-  const config: TypedFlatConfigItem[] = [
+  const items: TypedFlatConfigItem[] = [
     {
       name: 'favorodera/pnpm/setup',
       plugins: { pnpm: pnpmPlugin },
     },
   ]
 
-  if (enablePackageJson) {
-    config.push({
+  if (packageJsonOptions) {
+    const jsoncPlugin = await importModule(import('eslint-plugin-jsonc'))
+
+    items.push({
       files: [ packageJsonGlob ],
       language: 'jsonc/x',
       name: 'favorodera/pnpm/package-json/rules',
+      // Provides the `jsonc/x` language when the `jsonc` group is off.
+      plugins: { jsonc: jsoncPlugin },
       rules: {
         'pnpm/json-enforce-catalog': [
           'error',
@@ -69,15 +65,15 @@ export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArr
           { autofix: false },
         ],
 
-        ...enablePackageJson.overrides,
+        ...packageJsonOptions.overrides,
       },
     })
   }
 
-  if (enablePnpmWorkspace) {
+  if (pnpmWorkspaceOptions) {
     const yamlParser = await importModule(import('yaml-eslint-parser'))
 
-    config.push({
+    items.push({
       files: [ pnpmWorkspaceGlob ],
       languageOptions: {
         parser: yamlParser,
@@ -100,10 +96,10 @@ export async function pnpm(options: PNPMOptions): PromisedTypedConfigFlatItemArr
         'pnpm/yaml-no-unused-catalog-item': 'error',
         'pnpm/yaml-valid-packages': 'error',
 
-        ...enablePnpmWorkspace.overrides,
+        ...pnpmWorkspaceOptions.overrides,
       },
     })
   }
 
-  return config
+  return items
 }

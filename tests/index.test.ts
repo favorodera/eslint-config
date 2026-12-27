@@ -1,28 +1,20 @@
+import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 import { defineConfig } from '../src/'
 import { extractRules, importModule, resolveOptions } from '../src/utils'
 
 describe('resolveOptions', () => {
-  it('returns false when value is false', () => {
-    expect(resolveOptions(false, { foo: 'bar' })).toBe(false)
+  it('returns false when disabled', () => {
+    expect(resolveOptions(false)).toBe(false)
   })
 
-  it('returns false when value is undefined', () => {
-    expect(resolveOptions(undefined, { foo: 'bar' })).toBe(false)
+  it('returns empty options when enabled or omitted', () => {
+    expect(resolveOptions(true)).toStrictEqual({})
+    expect(resolveOptions()).toStrictEqual({})
   })
 
-  it('returns defaults when value is true', () => {
-    expect(resolveOptions(true, { indent: 2, quotes: 'single' }))
-      .toStrictEqual({ indent: 2, quotes: 'single' })
-  })
-
-  it('merges provided options over defaults', () => {
-    expect(resolveOptions({ indent: 4 }, { indent: 2, quotes: 'single' }))
-      .toStrictEqual({ indent: 4, quotes: 'single' })
-  })
-
-  it('empty object with empty defaults returns empty object', () => {
-    expect(resolveOptions({}, {})).toStrictEqual({})
+  it('returns the provided options', () => {
+    expect(resolveOptions({ indent: 4 })).toStrictEqual({ indent: 4 })
   })
 })
 
@@ -75,8 +67,37 @@ describe('defineConfig', () => {
     expect(resolved[0].name).toBe('favorodera/ignores')
   })
 
-  it('includes configuration groups by default', async () => {
+  it('leaves opt-in groups out by default', async () => {
     const resolved = await defineConfig()
+
+    const names = resolved.map((config) => config.name)
+
+    const hasOptInGroup = names.some((name = '') => (/^favorodera\/(?:css|tailwind|vitest|vue)\//).test(name))
+
+    expect(hasOptInGroup).toBe(false)
+  })
+
+  it.for([
+    { code: '{ "name": "example" }', file: 'package.json', options: { jsonc: false } },
+    { code: 'a { color: red; }', file: 'example.css', options: { css: false, tailwind: true } },
+  ])('lints $file when the group that owns its language is off', async ({ code, file, options }) => {
+    const eslint = new ESLint({
+      overrideConfig: await defineConfig(options) as ESLint.Options['overrideConfig'],
+      overrideConfigFile: true,
+    })
+
+    const [ result ] = await eslint.lintText(code, { filePath: file })
+
+    expect(result.fatalErrorCount).toBe(0)
+  })
+
+  it('includes every group when opt-in groups are enabled', async () => {
+    const resolved = await defineConfig({
+      css: true,
+      tailwind: true,
+      vitest: true,
+      vue: true,
+    })
 
     const names = resolved
       .map((config) => config.name)

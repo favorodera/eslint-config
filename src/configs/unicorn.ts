@@ -1,5 +1,5 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
 /**
@@ -7,14 +7,8 @@ import { importModule } from '../utils'
  * @param options Rule overrides for Unicorn linting.
  * @returns Flat config items for this configuration group.
  */
-export async function unicorn(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function unicorn(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const unicornPlugin = await importModule(import('eslint-plugin-unicorn'))
-
-  const files = [
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
 
   return [
     {
@@ -22,7 +16,7 @@ export async function unicorn(options: SharedOptions): PromisedTypedConfigFlatIt
       plugins: { unicorn: unicornPlugin },
     },
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/unicorn/rules',
       rules: {
         ...unicornPlugin.configs.recommended.rules,

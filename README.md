@@ -30,7 +30,7 @@ import { defineConfig } from '@favorodera/eslint-config'
 export default defineConfig()
 ```
 
-All configuration groups are enabled by default. Disable groups you do not need or pass options to customize them:
+General-purpose groups are on by default. The `css`, `tailwind`, `vitest`, and `vue` groups are opt-in, so projects that do not use those tools never load their plugins. Turn groups on or off, or pass options to customize them:
 
 ```ts
 import { defineConfig } from '@favorodera/eslint-config'
@@ -54,7 +54,9 @@ export default defineConfig({
       'typescript/no-explicit-any': 'off',
     },
   },
-  vue: false,
+  unicorn: false,
+  vitest: true,
+  vue: true,
 })
 ```
 
@@ -66,10 +68,10 @@ Use `overrides` for rule changes and `settings` for configuration-specific setti
 | --- | --- |
 | `javascript` | Core JavaScript rules. |
 | `typescript` | TypeScript linting. |
-| `vue` | Vue single-file components and accessibility rules. |
+| `vue` | **Opt-in.** Vue single-file components and accessibility rules. |
 | `stylistic` | Code style and formatting. |
-| `css` | CSS linting, including Tailwind CSS v4 syntax. |
-| `tailwind` | Tailwind class validation and consistency. |
+| `css` | **Opt-in.** CSS linting, including Tailwind CSS v4 syntax. |
+| `tailwind` | **Opt-in.** Tailwind class validation and consistency. |
 | `imports` | Import ordering and import quality. |
 | `unusedImports` | Unused imports and variables. |
 | `perfectionist` | Sorting rules for code structures. |
@@ -79,7 +81,7 @@ Use `overrides` for rule changes and `settings` for configuration-specific setti
 | `pnpm` | pnpm rules for `package.json` and `pnpm-workspace.yaml`. |
 | `node` | Node.js-specific rules. |
 | `unicorn` | Additional JavaScript and TypeScript code-quality rules. |
-| `vitest` | Rules for Vitest test files. |
+| `vitest` | **Opt-in.** Rules for Vitest test files. |
 | `markdown` | Markdown linting; GitHub Flavored Markdown is enabled by default. |
 | `codeInMarkdown` | Rules for supported code blocks embedded in Markdown. |
 | `ignores` | Adds to or customizes the default ignored paths. Always applied. |

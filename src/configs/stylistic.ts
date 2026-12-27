@@ -1,35 +1,23 @@
 import type { StylisticCustomizeOptions } from '@stylistic/eslint-plugin'
 import { defu } from 'defu'
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
-/**
- * Options for Stylistic formatting rules.
- * @template isInternal - Allows the internal `pluginName` option when `true`.
- */
-export type StylisticOptions<isInternal extends boolean = false> = SharedOptions & {
+/** Options for Stylistic formatting rules. */
+export type StylisticOptions = SharedOptions & {
   /** Options passed to the Stylistic plugin customization helper. */
-  settings?: isInternal extends true ? StylisticCustomizeOptions : Omit<StylisticCustomizeOptions, 'pluginName'>
+  settings?: StylisticSettings
 }
 
-/** Default code-style settings used by the Stylistic plugin. */
-const stylisticDefaults: StylisticOptions<true> = {
-  overrides: undefined,
-  settings: {
-    arrowParens: true,
-    blockSpacing: true,
-    braceStyle: '1tbs',
-    commaDangle: 'always-multiline',
-    experimental: false,
-    indent: 2,
-    jsx: false,
-    pluginName: 'stylistic',
-    quoteProps: 'consistent-as-needed',
-    quotes: 'single',
-    semi: false,
-    severity: 'error',
-  },
+/** Stylistic customization options, without the plugin name this package sets itself. */
+type StylisticSettings = Omit<StylisticCustomizeOptions, 'pluginName'>
+
+/** Code-style settings that differ from the Stylistic plugin's own defaults. */
+const defaultSettings: StylisticSettings = {
+  arrowParens: true,
+  braceStyle: '1tbs',
+  jsx: false,
 }
 
 /**
@@ -37,16 +25,8 @@ const stylisticDefaults: StylisticOptions<true> = {
  * @param options Stylistic settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function stylistic(options: StylisticOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, stylisticDefaults)
-
+export async function stylistic(options: StylisticOptions): Promise<TypedFlatConfigItem[]> {
   const stylisticPlugin = await importModule(import('@stylistic/eslint-plugin'))
-
-  const files = [
-    jsGlob,
-    vueGlob,
-    tsGlob,
-  ]
 
   return [
     {
@@ -55,10 +35,10 @@ export async function stylistic(options: StylisticOptions): PromisedTypedConfigF
     },
 
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/stylistic/rules',
       rules: {
-        ...stylisticPlugin.configs.customize(resolvedOptions.settings).rules,
+        ...stylisticPlugin.configs.customize({ ...defu(options.settings, defaultSettings), pluginName: 'stylistic' }).rules,
 
         'stylistic/curly-newline': [
           'error',
@@ -66,8 +46,6 @@ export async function stylistic(options: StylisticOptions): PromisedTypedConfigF
         ],
         'stylistic/function-call-spacing': 'error',
         'stylistic/implicit-arrow-linebreak': 'error',
-        'stylistic/key-spacing': 'error',
-        'stylistic/keyword-spacing': 'error',
         'stylistic/linebreak-style': 'error',
         'stylistic/list-style': [
           'error',
@@ -108,7 +86,7 @@ export async function stylistic(options: StylisticOptions): PromisedTypedConfigF
         'stylistic/switch-colon-spacing': 'error',
         'stylistic/wrap-regex': 'error',
 
-        ...resolvedOptions.overrides,
+        ...options.overrides,
       },
     },
   ]

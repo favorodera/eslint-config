@@ -1,6 +1,6 @@
 import { defu } from 'defu'
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
 /** Options for Perfectionist sorting rules and plugin settings. */
@@ -113,60 +113,49 @@ interface PerfectionistSettings {
 }
 
 /** Default settings for Perfectionist sorting. */
-const perfectionistDefaults = {
-  overrides: undefined,
-  settings: {
-    ignoreCase: true,
-    locales: 'en-US',
-    newlinesBetween: 'ignore',
-    newlinesInside: 'ignore',
-    order: 'asc',
-    partitionByComment: {
-      block: false,
-      line: true,
-    },
-    partitionByNewLine: false,
-    specialCharacters: 'keep',
-    tsconfig: {
-      filename: 'tsconfig.json',
-      rootDir: '.',
-    },
-    type: 'natural',
+const defaultSettings = {
+  ignoreCase: true,
+  locales: 'en-US',
+  newlinesBetween: 'ignore',
+  newlinesInside: 'ignore',
+  order: 'asc',
+  partitionByComment: {
+    block: false,
+    line: true,
   },
-} satisfies PerfectionistOptions
+  partitionByNewLine: false,
+  specialCharacters: 'keep',
+  tsconfig: {
+    filename: 'tsconfig.json',
+    rootDir: '.',
+  },
+  type: 'natural',
+} satisfies PerfectionistSettings
 
 /**
  * Creates flat config items for Perfectionist sorting rules.
  * @param options Sorting settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function perfectionist(options: PerfectionistOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, perfectionistDefaults)
+export async function perfectionist(options: PerfectionistOptions): Promise<TypedFlatConfigItem[]> {
+  const settings = defu(options.settings, defaultSettings)
 
   const perfectionistPlugin = await importModule(import('eslint-plugin-perfectionist'))
-
-  const files = [
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
 
   return [
     {
       name: 'favorodera/perfectionist/setup',
       plugins: { perfectionist: perfectionistPlugin },
-      settings: {
-        perfectionist: resolvedOptions.settings,
-      },
+      settings: { perfectionist: settings },
     },
 
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/perfectionist/rules',
       rules: {
-        ...perfectionistPlugin.configs[`recommended-${resolvedOptions.settings.type}`].rules,
+        ...perfectionistPlugin.configs[`recommended-${settings.type}`].rules,
 
-        ...resolvedOptions.overrides,
+        ...options.overrides,
       },
     },
   ]

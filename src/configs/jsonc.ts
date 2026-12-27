@@ -1,7 +1,6 @@
-import { defu } from 'defu'
-import type { BooleanSharedOptions, PromisedTypedConfigFlatItemArray, SharedOptions, TypedFlatConfigItem } from '../types'
+import type { SharedOptions, Toggle, TypedFlatConfigItem } from '../types'
 import { json5Glob, jsoncGlob, jsonGlob, packageJsonGlob, tsConfigGlob } from '../globs'
-import { importModule, resolveOptions } from '../utils'
+import { extractRules, importModule, resolveOptions } from '../utils'
 
 /** Options for JSON-family and related configuration-file linting. */
 export type JSONCOptions = SharedOptions & {
@@ -9,107 +8,50 @@ export type JSONCOptions = SharedOptions & {
    * Enables extra rules for package.json files.
    * @default true
    */
-  packageJson?: BooleanSharedOptions
+  packageJson?: Toggle
 
   /**
    * Enables extra rules for tsconfig files.
    * @default true
    */
-  tsConfig?: BooleanSharedOptions
+  tsConfig?: Toggle
 }
-
-/** Default options for JSON-family linting. */
-const jsoncDefaults = {
-  overrides: undefined,
-  packageJson: true,
-  tsConfig: true,
-} satisfies JSONCOptions
 
 /**
  * Creates flat config items for JSON, JSON5, JSONC, and supported configuration files.
  * @param options JSON-related settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function jsonc(options: JSONCOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, jsoncDefaults)
-  const enablePackageJson = resolveOptions(resolvedOptions.packageJson, {})
-  const enableTsConfig = resolveOptions(resolvedOptions.tsConfig, {})
+export async function jsonc(options: JSONCOptions): Promise<TypedFlatConfigItem[]> {
+  const packageJsonOptions = resolveOptions(options.packageJson)
+  const tsConfigOptions = resolveOptions(options.tsConfig)
 
   const jsoncPlugin = await importModule(import('eslint-plugin-jsonc'))
 
-  const files = [
-    json5Glob,
-    jsoncGlob,
-    jsonGlob,
-  ]
-
-  const config: TypedFlatConfigItem[] = [
+  const items: TypedFlatConfigItem[] = [
     {
       name: 'favorodera/jsonc/setup',
       plugins: { jsonc: jsoncPlugin },
     },
 
     {
-      files,
+      files: [ json5Glob, jsoncGlob, jsonGlob ],
       language: 'jsonc/x',
       name: 'favorodera/jsonc/rules',
       rules: {
-        'jsonc/array-bracket-newline': [
-          'error',
-          {
-            // eslint-disable-next-line unicorn/no-null
-            minItems: null,
-            multiline: true,
-          },
-        ],
-        'jsonc/array-bracket-spacing': [
-          'error',
-          'never',
-        ],
-        'jsonc/array-element-newline': [
-          'error',
-          'always',
-        ],
-        'jsonc/comma-dangle': [
-          'error',
-          'never',
-        ],
-        'jsonc/comma-style': [
-          'error',
-          'last',
-        ],
+        ...extractRules(jsoncPlugin.configs['flat/recommended-with-json']),
+
+        'jsonc/array-bracket-newline': 'error',
+        'jsonc/array-bracket-spacing': 'error',
+        'jsonc/array-element-newline': 'error',
+        'jsonc/comma-style': 'error',
         'jsonc/indent': [
           'error',
           2,
         ],
-        'jsonc/key-spacing': [
-          'error',
-          { afterColon: true, beforeColon: false },
-        ],
-        'jsonc/no-bigint-literals': 'error',
-        'jsonc/no-binary-expression': 'error',
-        'jsonc/no-binary-numeric-literals': 'error',
-        'jsonc/no-dupe-keys': 'error',
-        'jsonc/no-escape-sequence-in-identifier': 'error',
-        'jsonc/no-floating-decimal': 'error',
-        'jsonc/no-hexadecimal-numeric-literals': 'error',
-        'jsonc/no-infinity': 'error',
-        'jsonc/no-irregular-whitespace': 'error',
-        'jsonc/no-multi-str': 'error',
-        'jsonc/no-nan': 'error',
-        'jsonc/no-number-props': 'error',
-        'jsonc/no-numeric-separators': 'error',
-        'jsonc/no-octal': 'error',
+        'jsonc/key-spacing': 'error',
+        'jsonc/no-comments': 'off',
         'jsonc/no-octal-escape': 'error',
-        'jsonc/no-octal-numeric-literals': 'error',
-        'jsonc/no-parenthesized': 'error',
-        'jsonc/no-plus-sign': 'error',
-        'jsonc/no-regexp-literals': 'error',
-        'jsonc/no-sparse-arrays': 'error',
-        'jsonc/no-template-literals': 'error',
-        'jsonc/no-undefined-value': 'error',
-        'jsonc/no-unicode-codepoint-escapes': 'error',
-        'jsonc/no-useless-escape': 'error',
         'jsonc/object-curly-newline': [
           'error',
           { consistent: true, multiline: true },
@@ -118,23 +60,15 @@ export async function jsonc(options: JSONCOptions): PromisedTypedConfigFlatItemA
           'error',
           'always',
         ],
-        'jsonc/object-property-newline': [
-          'error',
-          { allowAllPropertiesOnSameLine: false },
-        ],
-        'jsonc/quote-props': 'error',
-        'jsonc/quotes': 'error',
-        'jsonc/space-unary-ops': 'error',
-        'jsonc/valid-json-number': 'error',
-        'jsonc/vue-custom-block/no-parsing-error': 'error',
+        'jsonc/object-property-newline': 'error',
 
         ...options.overrides,
       },
     },
   ]
 
-  if (enablePackageJson) {
-    config.push({
+  if (packageJsonOptions) {
+    items.push({
       files: [ packageJsonGlob ],
       name: 'favorodera/jsonc/package-json/rules',
       rules: {
@@ -240,13 +174,13 @@ export async function jsonc(options: JSONCOptions): PromisedTypedConfigFlatItemA
           },
         ],
 
-        ...enablePackageJson.overrides,
+        ...packageJsonOptions.overrides,
       },
     })
   }
 
-  if (enableTsConfig) {
-    config.push({
+  if (tsConfigOptions) {
+    items.push({
       files: tsConfigGlob,
       name: 'favorodera/jsonc/tsconfig/rules',
       rules: {
@@ -376,10 +310,10 @@ export async function jsonc(options: JSONCOptions): PromisedTypedConfigFlatItemA
           },
         ],
 
-        ...enableTsConfig.overrides,
+        ...tsConfigOptions.overrides,
       },
     })
   }
 
-  return config
+  return items
 }

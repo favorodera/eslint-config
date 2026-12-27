@@ -22,6 +22,9 @@ export const codeInMdGlob = '**/*.md/**/*.{js,cjs,mjs,ts,cts,mts,vue,css}'
 /** Glob pattern for matching scripts files */
 export const scriptsGlob = '**/*.{js,cjs,mjs,ts,cts,mts}'
 
+/** Glob patterns for matching every file that contains JavaScript or TypeScript code */
+export const codeGlobs = [ scriptsGlob, vueGlob ]
+
 /** Glob pattern for matching test files */
 export const testGlob = '**/*.{test,spec,bench,benchmark}.{js,cjs,mjs,ts,cts,mts}'
 

@@ -3,21 +3,12 @@ import type { ConfigWithExtends } from 'eslint-flat-config-utils'
 import type { RuleOptions } from './typegen'
 
 /**
- * Allows a configuration group to be enabled/disabled or configured with options.
- * @template Options - The option object accepted by the configuration group. Defaults to `SharedOptions`.
- */
-export type BooleanSharedOptions<Options = SharedOptions> = boolean | Options
-
-/**
  * Patterns used to exclude files and directories from ESLint scanning.
  *
  * An array is appended to the built-in patterns. A callback receives the built-in
  * patterns and must return the complete set of ignore patterns to use.
  */
 export type IgnoresPatterns = ((defaults: string[]) => string[]) | string[]
-
-/** Promise resolving to the flat config items produced by one configuration group. */
-export type PromisedTypedConfigFlatItemArray = Promise<TypedFlatConfigItem[]>
 
 /**
  * ESLint rule map with autocomplete for the rules generated from the active plugins.
@@ -31,6 +22,12 @@ export interface SharedOptions {
   /** Rule overrides merged after the configuration group's built-in rules. */
   overrides?: TypedFlatConfigItem['rules']
 }
+
+/**
+ * Turns a configuration group on or off, or turns it on with options.
+ * @template Options - The option object accepted by the configuration group. Defaults to `SharedOptions`.
+ */
+export type Toggle<Options = SharedOptions> = boolean | Options
 
 /**
  * An extended flat-config item based on `eslint-flat-config-utils`'s `ConfigWithExtends`.

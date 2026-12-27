@@ -1,4 +1,4 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
 import { codeInMdGlob } from '../globs'
 
 /**
@@ -6,21 +6,10 @@ import { codeInMdGlob } from '../globs'
  * @param options Shared rule overrides for embedded code.
  * @returns Flat config items for this configuration group.
  */
-export async function codeInMarkdown(options: SharedOptions): PromisedTypedConfigFlatItemArray {
-  const files = [ codeInMdGlob ]
-
+export async function codeInMarkdown(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   return [
     {
-      languageOptions: {
-        parserOptions: {
-          ecmaFeatures: { impliedStrict: true },
-        },
-      },
-      name: 'favorodera/code-in-markdown/setup',
-    },
-
-    {
-      files,
+      files: [ codeInMdGlob ],
       name: 'favorodera/code-in-markdown/rules',
       rules: {
         'css/no-invalid-properties': 'off',

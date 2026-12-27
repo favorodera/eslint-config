@@ -1,4 +1,4 @@
-import type { IgnoresPatterns, PromisedTypedConfigFlatItemArray } from '../types'
+import type { IgnoresPatterns, TypedFlatConfigItem } from '../types'
 import { ignoresGlob } from '../globs'
 
 /**
@@ -9,7 +9,7 @@ import { ignoresGlob } from '../globs'
  * @param patterns Additional patterns or a function that transforms the defaults.
  * @returns A single global ignore configuration item.
  */
-export function ignores(patterns: IgnoresPatterns = [ ]): Awaited<PromisedTypedConfigFlatItemArray> {
+export function ignores(patterns: IgnoresPatterns = [ ]): TypedFlatConfigItem[] {
   const resolved = typeof patterns === 'function'
     ? patterns(ignoresGlob)
     : [
