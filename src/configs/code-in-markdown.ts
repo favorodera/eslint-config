@@ -1,4 +1,4 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
 import { codeInMdGlob } from '../globs'
 
 /**
@@ -6,23 +6,13 @@ import { codeInMdGlob } from '../globs'
  * @param options Shared rule overrides for embedded code.
  * @returns Flat config items for this configuration group.
  */
-export async function codeInMarkdown(options: SharedOptions): PromisedTypedConfigFlatItemArray {
-  const files = [ codeInMdGlob ]
-
+export async function codeInMarkdown(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   return [
     {
-      languageOptions: {
-        parserOptions: {
-          ecmaFeatures: { impliedStrict: true },
-        },
-      },
-      name: 'favorodera/code-in-markdown/setup',
-    },
-
-    {
-      files,
+      files: [ codeInMdGlob ],
       name: 'favorodera/code-in-markdown/rules',
       rules: {
+        'css/no-invalid-properties': 'off',
         'jsdoc/require-jsdoc': 'off',
         'no-alert': 'off',
         'no-console': 'off',
@@ -55,6 +45,7 @@ export async function codeInMarkdown(options: SharedOptions): PromisedTypedConfi
         'unused-imports/no-unused-vars': 'off',
         'vue/no-root-v-if': 'off',
         'vue/no-unused-properties': 'off',
+        'vue/no-unused-refs': 'off',
         'vue/no-unused-vars': 'off',
 
         ...options.overrides,

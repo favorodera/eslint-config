@@ -1,6 +1,4 @@
-import { defu } from 'defu'
-import { tailwind4 } from 'tailwind-csstree'
-import type { BooleanSharedOptions, PromisedTypedConfigFlatItemArray, SharedOptions, TypedFlatConfigItem } from '../types'
+import type { SharedOptions, Toggle, TypedFlatConfigItem } from '../types'
 import { cssGlob } from '../globs'
 import { importModule, resolveOptions } from '../utils'
 
@@ -10,44 +8,29 @@ export type CSSOptions = SharedOptions & {
    * Enables the optional CSSicorn rule set.
    * @default true
    */
-  cssicorn?: BooleanSharedOptions
+  cssicorn?: Toggle
 }
-
-/** Default CSS settings, including enabled CSSicorn rules. */
-const cssDefaults = {
-  cssicorn: true,
-  overrides: undefined,
-} satisfies CSSOptions
 
 /**
  * Creates flat config items for CSS linting.
  * @param options CSS-specific settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function css(options: CSSOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, cssDefaults)
-  const enableCssicorn = resolveOptions(resolvedOptions.cssicorn, {})
+export async function css(options: CSSOptions): Promise<TypedFlatConfigItem[]> {
+  const cssicornOptions = resolveOptions(options.cssicorn)
+  const cssLanguage = await loadCSSLanguage()
 
-  const cssPlugin = await importModule(import('@eslint/css'))
-
-  const files = [ cssGlob ]
-
-  const config: TypedFlatConfigItem[] = [
+  const items: TypedFlatConfigItem[] = [
     {
+      ...cssLanguage,
       name: 'favorodera/css/setup',
-      plugins: { css: cssPlugin },
     },
 
     {
-      files,
-      language: 'css/css',
-      languageOptions: {
-        customSyntax: tailwind4,
-        tolerant: true,
-      },
+      files: [ cssGlob ],
       name: 'favorodera/css/rules',
       rules: {
-        ...cssPlugin.configs.recommended.rules,
+        ...cssLanguage.plugins.css.configs.recommended.rules,
 
         'css/prefer-logical-properties': 'error',
         'css/relative-font-units': 'error',
@@ -57,31 +40,49 @@ export async function css(options: CSSOptions): PromisedTypedConfigFlatItemArray
     },
   ]
 
-  if (enableCssicorn) {
+  if (cssicornOptions) {
     const cssicornPlugin = await importModule(import('eslint-cssicorn'))
 
-    config.push(
+    items.push(
       {
         name: 'favorodera/css/cssicorn/setup',
         plugins: { cssicorn: cssicornPlugin },
       },
 
       {
-        files,
-        language: 'css/css',
-        languageOptions: {
-          customSyntax: tailwind4,
-          tolerant: true,
-        },
+        files: [ cssGlob ],
         name: 'favorodera/css/cssicorn/rules',
         rules: {
           ...cssicornPlugin.configs.recommended.rules,
 
-          ...enableCssicorn.overrides,
+          ...cssicornOptions.overrides,
         },
       },
     )
   }
 
-  return config
+  return items
+}
+
+/**
+ * Loads the CSS language, with Tailwind CSS v4 syntax, for every CSS file.
+ *
+ * Shared with the `tailwind` group, which also lints CSS files and must work without the `css` group.
+ * @returns The CSS plugin and the language settings for CSS files.
+ */
+export async function loadCSSLanguage(): Promise<TypedFlatConfigItem & { plugins: { css: any } }> {
+  const [ cssPlugin, { tailwind4 } ] = await Promise.all([
+    importModule(import('@eslint/css')),
+    import('tailwind-csstree'),
+  ])
+
+  return {
+    files: [ cssGlob ],
+    language: 'css/css',
+    languageOptions: {
+      customSyntax: tailwind4,
+      tolerant: true,
+    },
+    plugins: { css: cssPlugin },
+  }
 }

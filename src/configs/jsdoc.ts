@@ -1,5 +1,5 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
 /**
@@ -7,14 +7,8 @@ import { importModule } from '../utils'
  * @param options Rule overrides for JSDoc linting.
  * @returns Flat config items for this configuration group.
  */
-export async function jsdoc(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function jsdoc(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const jsdocPlugin = await importModule(import('eslint-plugin-jsdoc'))
-
-  const files = [
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
 
   return [
     {
@@ -23,7 +17,7 @@ export async function jsdoc(options: SharedOptions): PromisedTypedConfigFlatItem
     },
 
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/jsdoc/rules',
       rules: {
         ...jsdocPlugin.configs['flat/recommended-typescript-error'].rules,
@@ -36,7 +30,6 @@ export async function jsdoc(options: SharedOptions): PromisedTypedConfigFlatItem
           'error',
           { ignoreSingleLines: false },
         ],
-        'jsdoc/multiline-blocks': 'error',
         'jsdoc/no-bad-blocks': 'error',
         'jsdoc/no-blank-block-descriptions': 'error',
         'jsdoc/no-blank-blocks': 'error',

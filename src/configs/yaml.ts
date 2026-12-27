@@ -1,5 +1,4 @@
-import { defu } from 'defu'
-import type { BooleanSharedOptions, PromisedTypedConfigFlatItemArray, SharedOptions, TypedFlatConfigItem } from '../types'
+import type { SharedOptions, Toggle, TypedFlatConfigItem } from '../types'
 import { pnpmWorkspaceGlob, yamlGlob } from '../globs'
 import { extractRules, importModule, resolveOptions } from '../utils'
 
@@ -9,14 +8,8 @@ export type YAMLOptions = SharedOptions & {
    * Enables custom key ordering for pnpm-workspace.yaml.
    * @default true
    */
-  pnpmWorkspace?: BooleanSharedOptions
+  pnpmWorkspace?: Toggle
 }
-
-/** Default options for YAML linting. */
-const yamlDefaults = {
-  overrides: undefined,
-  pnpmWorkspace: true,
-} satisfies YAMLOptions
 
 /**
  * Creates flat config items for YAML files.
@@ -26,16 +19,12 @@ const yamlDefaults = {
  * @param options Rule overrides and YAML-specific options.
  * @returns Flat config items for YAML linting.
  */
-export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, yamlDefaults)
-  const enablePnpmWorkspace = resolveOptions(resolvedOptions.pnpmWorkspace, {})
+export async function yaml(options: YAMLOptions): Promise<TypedFlatConfigItem[]> {
+  const pnpmWorkspaceOptions = resolveOptions(options.pnpmWorkspace)
 
-  const [ yamlPlugin, yamlParser ] = await Promise.all([
-    importModule(import('eslint-plugin-yml')),
-    importModule(import('yaml-eslint-parser')),
-  ])
+  const yamlPlugin = await importModule(import('eslint-plugin-yml'))
 
-  const config: TypedFlatConfigItem[] = [
+  const items: TypedFlatConfigItem[] = [
     {
       name: 'favorodera/yaml/setup',
       plugins: { yaml: yamlPlugin },
@@ -44,9 +33,6 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
     {
       files: [ yamlGlob ],
       language: 'yaml/yaml',
-      languageOptions: {
-        parser: yamlParser,
-      },
       name: 'favorodera/yaml/rules',
       rules: {
         ...extractRules(yamlPlugin.configs['flat/recommended']),
@@ -57,18 +43,14 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
         ],
         'yaml/require-string-key': 'error',
 
-        ...resolvedOptions.overrides,
+        ...options.overrides,
       },
     },
   ]
 
-  if (enablePnpmWorkspace) {
-    config.push({
+  if (pnpmWorkspaceOptions) {
+    items.push({
       files: [ pnpmWorkspaceGlob ],
-      language: 'yaml/yaml',
-      languageOptions: {
-        parser: yamlParser,
-      },
       name: 'favorodera/yaml/pnpm-workspace/rules',
       rules: {
         'yaml/sort-keys': [
@@ -145,10 +127,10 @@ export async function yaml(options: YAMLOptions): PromisedTypedConfigFlatItemArr
           },
         ],
 
-        ...enablePnpmWorkspace.overrides,
+        ...pnpmWorkspaceOptions.overrides,
       },
     })
   }
 
-  return config
+  return items
 }

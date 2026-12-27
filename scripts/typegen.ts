@@ -7,9 +7,13 @@ import { flatConfigsToRulesDTS } from 'eslint-typegen/core'
 import { builtinRules } from 'eslint/use-at-your-own-risk'
 import { writeFile } from 'node:fs/promises'
 import { defineConfig } from '../src'
+import { configs as configGroups } from '../src/configs'
 
-/** The fully resolved default config, augmented with ESLint built-in rules. */
-const configs = await defineConfig()
+/** Every group turned on, so opt-in groups get types too. */
+const allGroups = Object.fromEntries(Object.keys(configGroups).map((name) => [ name, true ]))
+
+/** The fully resolved config, augmented with ESLint built-in rules. */
+const configs = await defineConfig(allGroups)
   .prepend({
     plugins: {
       '': { rules: Object.fromEntries(builtinRules.entries()) },
@@ -27,7 +31,7 @@ let declarations = await flatConfigsToRulesDTS(configs, {
 })
 
 declarations += `
-/** Names of all configuration items returned by the default configuration. */
+/** Names of all configuration items, including those of opt-in groups. */
 export type ConfigNames = ${configNames.map((entry) => `'${entry}'`).join(' | ')
 }
 `

@@ -1,5 +1,5 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs } from '../globs'
 import { importModule } from '../utils'
 
 /**
@@ -7,14 +7,8 @@ import { importModule } from '../utils'
  * @param options Rule overrides for import linting.
  * @returns Flat config items for this configuration group.
  */
-export async function imports(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function imports(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const importsPlugin = await importModule(import('eslint-plugin-import-lite'))
-
-  const files = [
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
 
   return [
     {
@@ -23,7 +17,7 @@ export async function imports(options: SharedOptions): PromisedTypedConfigFlatIt
     },
 
     {
-      files,
+      files: codeGlobs,
       name: 'favorodera/imports/rules',
       rules: {
         ...importsPlugin.configs.recommended.rules,

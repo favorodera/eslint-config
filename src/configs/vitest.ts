@@ -1,4 +1,4 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
 import { testGlob } from '../globs'
 import { importModule } from '../utils'
 
@@ -7,10 +7,8 @@ import { importModule } from '../utils'
  * @param options Rule overrides for Vitest linting.
  * @returns Flat config items for this configuration group.
  */
-export async function vitest(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function vitest(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const vitestPlugin = await importModule(import('@vitest/eslint-plugin'))
-
-  const files = [ testGlob ]
 
   return [
     {
@@ -19,7 +17,7 @@ export async function vitest(options: SharedOptions): PromisedTypedConfigFlatIte
     },
 
     {
-      files,
+      files: [ testGlob ],
       name: 'favorodera/vitest/rules',
       rules: {
         ...vitestPlugin.configs.recommended.rules,

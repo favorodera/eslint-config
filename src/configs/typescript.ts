@@ -1,16 +1,14 @@
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
 import { tsGlob, vueGlob } from '../globs'
-import { importModule } from '../utils'
+import { extractRules, importModule } from '../utils'
 
 /**
  * Creates flat config items for TypeScript linting.
  * @param options Rule overrides for TypeScript linting.
  * @returns Flat config items for this configuration group.
  */
-export async function typescript(options: SharedOptions): PromisedTypedConfigFlatItemArray {
+export async function typescript(options: SharedOptions): Promise<TypedFlatConfigItem[]> {
   const typescriptPlugin = await importModule(import('typescript-eslint'))
-
-  const files = [ tsGlob, vueGlob ]
 
   return [
     {
@@ -22,12 +20,10 @@ export async function typescript(options: SharedOptions): PromisedTypedConfigFla
     },
 
     {
-      files,
+      files: [ tsGlob, vueGlob ],
       name: 'favorodera/typescript/rules',
       rules: {
-        ...typescriptPlugin.configs.strict[1].rules,
-        ...typescriptPlugin.configs.strict[2].rules,
-        ...typescriptPlugin.configs.strict[2].rules,
+        ...extractRules(typescriptPlugin.configs.strict),
 
         'typescript/array-type': 'error',
         'typescript/consistent-type-imports': 'error',

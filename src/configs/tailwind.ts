@@ -1,8 +1,8 @@
 import type { Selectors } from 'eslint-plugin-better-tailwindcss/api/types'
-import { defu } from 'defu'
-import type { PromisedTypedConfigFlatItemArray, SharedOptions } from '../types'
-import { cssGlob, jsGlob, tsGlob, vueGlob } from '../globs'
+import type { SharedOptions, TypedFlatConfigItem } from '../types'
+import { codeGlobs, cssGlob } from '../globs'
 import { importModule } from '../utils'
+import { loadCSSLanguage } from './css'
 
 /** Options for Tailwind CSS linting and plugin settings. */
 export type TailwindOptions = SharedOptions & {
@@ -48,42 +48,33 @@ interface TailwindSettings {
   selectors?: Selectors
 }
 
-/** Default Tailwind settings and additional class-detection selectors. */
-const tailwindDefaults = {
-  overrides: undefined,
-  settings: {
-    detectComponentClasses: true,
-  },
-} satisfies TailwindOptions
-
 /**
  * Creates flat config items for Tailwind CSS linting.
  * @param options Tailwind settings and rule overrides.
  * @returns Flat config items for this configuration group.
  */
-export async function tailwind(options: TailwindOptions): PromisedTypedConfigFlatItemArray {
-  const resolvedOptions = defu(options, tailwindDefaults)
-
-  const tailwindPlugin = await importModule(import('eslint-plugin-better-tailwindcss'))
-
-  const files = [
-    cssGlob,
-    jsGlob,
-    tsGlob,
-    vueGlob,
-  ]
+export async function tailwind(options: TailwindOptions): Promise<TypedFlatConfigItem[]> {
+  const [ tailwindPlugin, cssLanguage ] = await Promise.all([
+    importModule(import('eslint-plugin-better-tailwindcss')),
+    loadCSSLanguage(),
+  ])
 
   return [
     {
       name: 'favorodera/tailwind/setup',
       plugins: { tailwind: tailwindPlugin },
       settings: {
-        'better-tailwindcss': resolvedOptions.settings,
+        'better-tailwindcss': { detectComponentClasses: true, ...options.settings },
       },
     },
 
     {
-      files,
+      ...cssLanguage,
+      name: 'favorodera/tailwind/css/setup',
+    },
+
+    {
+      files: [ cssGlob, ...codeGlobs ],
       name: 'favorodera/tailwind/rules',
       rules: {
         ...tailwindPlugin.configs['recommended-error'].rules,
@@ -99,17 +90,14 @@ export async function tailwind(options: TailwindOptions): PromisedTypedConfigFla
             unknownClassPosition: 'start',
           },
         ],
-        'tailwind/enforce-consistent-important-position': 'off',
         'tailwind/enforce-consistent-line-wrapping': [
           'error',
           { group: 'emptyLine' },
         ],
-        'tailwind/enforce-consistent-variable-syntax': 'off',
         'tailwind/enforce-consistent-variant-order': 'error',
         'tailwind/enforce-logical-properties': 'error',
-        'tailwind/enforce-shorthand-classes': 'off',
 
-        ...resolvedOptions.overrides,
+        ...options.overrides,
       },
     },
   ]
