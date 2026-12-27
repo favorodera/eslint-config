@@ -3,6 +3,7 @@ import type { ConfigNames } from './typegen'
 import type { TypedFlatConfigItem } from './types'
 import { type ConfigOptions, configs, optInConfigs } from './configs'
 import { ignores } from './configs/ignores'
+import { cssInMdGlob, vueInMdGlob } from './globs'
 import { resolveOptions } from './utils'
 
 export type { ConfigOptions } from './configs'
@@ -35,9 +36,18 @@ export function defineConfig(options: ConfigOptions = {}) {
     return groupOptions ? createItems(groupOptions) : []
   })
 
+  // Markdown extracts every code block, so skip those whose language no enabled group can parse.
+  const unparsableCodeBlocks: TypedFlatConfigItem = {
+    ignores: [
+      ...(options.css || options.tailwind ? [] : [ cssInMdGlob ]),
+      ...(options.vue ? [] : [ vueInMdGlob ]),
+    ],
+    name: 'favorodera/ignores/unparsable-code-blocks',
+  }
+
   return new FlatConfigComposer<TypedFlatConfigItem, ConfigNames>()
     // Ignores come first so they apply globally before the other groups.
-    .append(ignores(options.ignores), ...enabledConfigs)
+    .append(ignores(options.ignores), unparsableCodeBlocks, ...enabledConfigs)
     .renamePlugins({
       '@stylistic': 'stylistic',
       '@typescript-eslint': 'typescript',

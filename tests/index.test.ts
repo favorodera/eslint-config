@@ -80,6 +80,7 @@ describe('defineConfig', () => {
   it.for([
     { code: '{ "name": "example" }', file: 'package.json', options: { jsonc: false } },
     { code: 'a { color: red; }', file: 'example.css', options: { css: false, tailwind: true } },
+    { code: '```css\na { color: red; }\n```\n\n```vue\n<template>\n  <p>Hi</p>\n</template>\n```\n', file: 'example.md', options: {} },
   ])('lints $file when the group that owns its language is off', async ({ code, file, options }) => {
     const eslint = new ESLint({
       overrideConfig: await defineConfig(options) as ESLint.Options['overrideConfig'],
