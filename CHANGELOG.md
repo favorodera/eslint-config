@@ -1,5 +1,76 @@
 # Changelog
 
+## v6.0.0 [2026-12-27]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v5.0.0...v6.0.0)
+
+### Features
+
+- **config:** ⚠️  Make css, tailwind, vitest, and vue opt-in ([49d69cc](https://github.com/favorodera/eslint-config/commit/49d69cc))
+
+  Projects no longer load plugins for tools they do not use. The default
+  config loads 1,722 modules instead of 3,149.
+
+  - Index every group and its options in `src/configs/index.ts`
+  - Drop rules and options that repeat the plugins' recommended sets
+  - Load the Vue compiler only when Vue blocks are processed
+  - Let the pnpm and tailwind groups work without jsonc and css
+  - Point the package `types` field at the emitted declaration file
+
+  BREAKING CHANGE: `css`, `tailwind`, `vitest`, and `vue` are off until
+  enabled. The `./utils` export, the `BooleanSharedOptions` and
+  `PromisedTypedConfigFlatItemArray` types, and the
+  `favorodera/code-in-markdown/setup` config item are removed.
+
+- **config:** ⚠️  Make css, tailwind, vitest, and vue opt-in ([#65](https://github.com/favorodera/eslint-config/pull/65))
+
+### Bug Fixes
+
+- **code-in-markdown:** Disable unused refs and invalid properties ([84e2157](https://github.com/favorodera/eslint-config/commit/84e2157))
+
+  Snippets often use refs and CSS custom properties that they do not declare.
+
+- **markdown:** Skip code blocks no enabled group can parse ([778ae34](https://github.com/favorodera/eslint-config/commit/778ae34))
+
+  With css and vue off by default, valid CSS and Vue snippets in Markdown went to the JavaScript or TypeScript parser and failed. Ignore those blocks unless a group that provides their language is on.
+
+
+### Documentation
+
+- **readme:** Use a native heading instead of generated images ([e8e1235](https://github.com/favorodera/eslint-config/commit/e8e1235))
+
+### Chores
+
+- **deps:** Update non-major dependencies ([2e19fe5](https://github.com/favorodera/eslint-config/commit/2e19fe5))
+- **deps:** Update non-major dependencies ([#63](https://github.com/favorodera/eslint-config/pull/63))
+- **vscode:** Add unparsable to dictionary ([c67ee98](https://github.com/favorodera/eslint-config/commit/c67ee98))
+
+#### ⚠️ Breaking Changes
+
+- **config:** ⚠️  Make css, tailwind, vitest, and vue opt-in ([49d69cc](https://github.com/favorodera/eslint-config/commit/49d69cc))
+
+  Projects no longer load plugins for tools they do not use. The default
+  config loads 1,722 modules instead of 3,149.
+
+  - Index every group and its options in `src/configs/index.ts`
+  - Drop rules and options that repeat the plugins' recommended sets
+  - Load the Vue compiler only when Vue blocks are processed
+  - Let the pnpm and tailwind groups work without jsonc and css
+  - Point the package `types` field at the emitted declaration file
+
+  BREAKING CHANGE: `css`, `tailwind`, `vitest`, and `vue` are off until
+  enabled. The `./utils` export, the `BooleanSharedOptions` and
+  `PromisedTypedConfigFlatItemArray` types, and the
+  `favorodera/code-in-markdown/setup` config item are removed.
+
+- **config:** ⚠️  Make css, tailwind, vitest, and vue opt-in ([#65](https://github.com/favorodera/eslint-config/pull/65))
+
+### ❤️ Contributors
+
+- Favour  Emeka <favorodera@gmail.com>
+- Favour Emeka <favorodera@gmail.com>
+
+
 ## v5.0.0 [2026-12-11]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v4.0.1...v5.0.0)
