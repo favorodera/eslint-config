@@ -8,7 +8,7 @@ Requires Node.js 24 or later and pnpm 12 (both pinned in `package.json`).
 
 ```bash
 git clone https://github.com/favorodera/eslint-config
-cd notform
+cd eslint-config
 pnpm install
 pnpm dev
 ```
