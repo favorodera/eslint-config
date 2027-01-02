@@ -52,6 +52,8 @@ export async function markdown(options: MarkdownOptions): Promise<TypedFlatConfi
         ...markdownPlugin.configs.recommended[0].rules,
 
         'markdown/no-missing-atx-heading-space': 'off',
+        'markdown/no-missing-label-refs': 'off',
+        'markdown/no-missing-link-fragments': 'off',
 
         ...options.overrides,
       },

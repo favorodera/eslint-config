@@ -21,7 +21,9 @@ export async function unicorn(options: SharedOptions): Promise<TypedFlatConfigIt
       rules: {
         ...unicornPlugin.configs.recommended.rules,
 
+        'unicorn/consistent-boolean-name': 'off',
         'unicorn/filename-case': 'off',
+        'unicorn/max-nested-calls': 'off',
         'unicorn/name-replacements': 'off',
         'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
         'unicorn/no-process-exit': 'off',
