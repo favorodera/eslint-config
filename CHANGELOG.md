@@ -1,5 +1,41 @@
 # Changelog
 
+## v7.0.0 [2027-01-02]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v6.0.0...v7.0.0)
+
+### Bug Fixes
+
+- **config:** Disable restrictive preset rules ([5237a87](https://github.com/favorodera/eslint-config/commit/5237a87))
+
+  Disable overly strict lint rules across preset configurations to reduce
+  unnecessary errors and friction. Also add Wrangler build output to default
+  ignore patterns.
+
+  - Disable markdown label and link fragment rules
+  - Turn off unicorn boolean and nested call rules
+  - Remove vitest top-level describe requirement
+  - Add .wrangler directory to default ignores
+
+
+### Documentation
+
+- Fix the folder name in the setup steps ([64287b3](https://github.com/favorodera/eslint-config/commit/64287b3))
+- Fix the folder name in the setup steps ([#66](https://github.com/favorodera/eslint-config/pull/66))
+
+### Chores
+
+- **deps:** Update node.js to v26 ([d0f5421](https://github.com/favorodera/eslint-config/commit/d0f5421))
+- **deps:** Update node.js to v26 ([#68](https://github.com/favorodera/eslint-config/pull/68))
+- **deps:** Update dependency eslint-plugin-unicorn to v81 ([9fa6142](https://github.com/favorodera/eslint-config/commit/9fa6142))
+- **deps:** Update dependency eslint-plugin-unicorn to v81 ([#67](https://github.com/favorodera/eslint-config/pull/67))
+
+### ❤️ Contributors
+
+- Favour  Emeka <favorodera@gmail.com>
+- Favour Emeka <favorodera@gmail.com>
+
+
 ## v6.0.0 [2026-12-27]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v5.0.0...v6.0.0)
