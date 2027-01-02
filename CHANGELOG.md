@@ -1,5 +1,26 @@
 # Changelog
 
+## v7.1.0 [2027-01-02]
+
+[compare changes](https://github.com/favorodera/eslint-config/compare/v7.0.0...v7.1.0)
+
+### Bug Fixes
+
+- Support Node.js 24 to 26 again ([22814ef](https://github.com/favorodera/eslint-config/commit/22814ef))
+
+  Renovate had raised the minimum to 26.15.1 with each new Node release, though the
+  readme says 24 and every plugin runs on it. The build target follows this range, so
+  the package is compiled for Node 24 again. With an upper bound, Renovate moves that
+  instead of the minimum.
+
+- Support Node.js 24 to 26 again ([#69](https://github.com/favorodera/eslint-config/pull/69))
+
+### ❤️ Contributors
+
+- Favour  Emeka <favorodera@gmail.com>
+- Favour Emeka <favorodera@gmail.com>
+
+
 ## v7.0.0 [2027-01-02]
 
 [compare changes](https://github.com/favorodera/eslint-config/compare/v6.0.0...v7.0.0)
