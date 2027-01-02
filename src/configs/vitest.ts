@@ -74,7 +74,6 @@ export async function vitest(options: SharedOptions): Promise<TypedFlatConfigIte
         'vitest/require-awaited-expect-poll': 'error',
         'vitest/require-hook': 'error',
         'vitest/require-to-throw-message': 'error',
-        'vitest/require-top-level-describe': 'error',
         'vitest/warn-todo': 'error',
 
         ...options.overrides,

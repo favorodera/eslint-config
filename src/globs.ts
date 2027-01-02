@@ -88,6 +88,7 @@ export const ignoresGlob = [
   '**/.vercel',
   '**/.vite-inspect',
   '**/.vitepress/cache',
+  '**/.wrangler',
 
   // IDEs, Editors & System Files
   '**/.data',
